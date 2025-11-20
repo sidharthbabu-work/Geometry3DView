@@ -34,48 +34,26 @@ namespace Geometry3DView
             meshGenerator.Opacity = OpacitySlider.Value;
             meshGenerator.InitializeAndLoadModel();
         }
-        public void ToggleViewType(object sender, RoutedEventArgs e)
-        {
-        }
         // =========================================================================================
         // UI INTERACTION HANDLERS
         // =========================================================================================
-
-        /// <summary>
-        /// Handles the click events for view buttons (Iso, Plan, Profile, Body).
-        /// </summary>
-        private void ForcePerspectiveCamera()
-        {
-            // Force camera to Perspective
-            if (viewPort.Camera is not PerspectiveCamera pc)
-            {
-                viewPort.Camera = new PerspectiveCamera
-                {
-                    Position = new Point3D(1000, 1000, 1000),
-                    LookDirection = new Vector3D(-1, -1, -1),
-                    UpDirection = new Vector3D(0, 0, 1),
-                    FieldOfView = 45
-                };
-            }
-
-            // Ensure zooming is enabled
-            if (viewPort.CameraController != null)
-            {
-                viewPort.CameraController.IsZoomEnabled = true;
-                viewPort.CameraController.IsChangeFieldOfViewEnabled = true;
-                viewPort.CameraController.IsRotationEnabled = true;
-                viewPort.CameraController.IsPanEnabled = true;
-            }
-        }
-
         private void SetView_Click(object sender, RoutedEventArgs e)
         {
             string viewType = (sender as Button)?.Tag?.ToString();
-
             ForcePerspectiveCamera();
 
-            const double CameraDistance = 1000;
-            Point3D target = new Point3D(0, 0, 0);
+            // AUTO: Get model bounds
+            Rect3D bounds = GetModelBounds();
+
+            // AUTO: Center of model → target
+            Point3D target = new Point3D(
+                bounds.X + bounds.SizeX / 2,
+                bounds.Y + bounds.SizeY / 2,
+                bounds.Z + bounds.SizeZ / 2
+            );
+
+            // AUTO: Camera distance based on model size
+            double CameraDistance = GetAutoDistance(bounds);
 
             switch (viewType)
             {
@@ -90,6 +68,7 @@ namespace Geometry3DView
 
                 case "Plan": // TOP
                     {
+                        // You kept your own camera position logic
                         Point3D position = new Point3D(0, 0, CameraDistance);
                         Vector3D look = target - position;
 
@@ -114,6 +93,51 @@ namespace Geometry3DView
                         viewPort.SetView(position, look, new Vector3D(0, 0, 1), 0);
                         break;
                     }
+            }
+        }
+        private Rect3D GetModelBounds()
+        {
+            Rect3D bounds = Rect3D.Empty;
+
+            foreach (var mv in viewPort.Children)
+            {
+                if (mv is LinesVisual3D)
+                    continue;
+
+                if (mv is ModelVisual3D m && m.Content != null)
+                {
+                    bounds.Union(m.Content.Bounds);
+                }
+            }
+
+            return bounds;
+        }
+        private double GetAutoDistance(Rect3D bounds)
+        {
+            double maxSize = Math.Max(bounds.SizeX, Math.Max(bounds.SizeY, bounds.SizeZ));
+            return maxSize * 1.5;   // Multiplier can be adjusted (2–3 works best)
+        }
+        private void ForcePerspectiveCamera()
+        {
+            // Force camera to Perspective
+            if (viewPort.Camera is not PerspectiveCamera pc)
+            {
+                viewPort.Camera = new PerspectiveCamera
+                {
+                    Position = new Point3D(1000, 1000, 1000),
+                    LookDirection = new Vector3D(-1, -1, -1),
+                    UpDirection = new Vector3D(0, 0, 1),
+                    FieldOfView = 45
+                };
+            }
+
+            // Ensure zooming is enabled
+            if (viewPort.CameraController != null)
+            {
+                viewPort.CameraController.IsZoomEnabled = true;
+                viewPort.CameraController.IsChangeFieldOfViewEnabled = true;
+                viewPort.CameraController.IsRotationEnabled = true;
+                viewPort.CameraController.IsPanEnabled = true;
             }
         }
         private void OpacitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)

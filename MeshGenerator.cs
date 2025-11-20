@@ -135,7 +135,7 @@ namespace Geometry3DView
                     }
                 }
             }
-            //AddManualAxes();
+            AddManualAxes();
         }
         /// <summary>
         /// Adds three LinesVisual3D manually to represent X, Y, and Z axes.
@@ -150,7 +150,7 @@ namespace Geometry3DView
             {
                 Points = new Point3DCollection { new Point3D(0, 0, 0), new Point3D(MaxAxisExtent, 0, 0) },
                 Color = Colors.Red,
-                Thickness = 1.0
+                Thickness = 1.0,
             };
 
             // 2. Y-Axis (Green)
@@ -173,11 +173,6 @@ namespace Geometry3DView
             viewPort.Children.Add(xAxis);
             viewPort.Children.Add(yAxis);
             viewPort.Children.Add(zAxis);
-
-            // Optional: Add labels. If BillboardTextVisual3D is also missing, comment these out.
-            // viewPort.Children.Add(new BillboardTextVisual3D { Text = "X", Position = new Point3D(MaxAxisExtent, 0, 0), Foreground = Brushes.Red });
-            // viewPort.Children.Add(new BillboardTextVisual3D { Text = "Y", Position = new Point3D(0, MaxAxisExtent, 0), Foreground = Brushes.Green });
-            // viewPort.Children.Add(new BillboardTextVisual3D { Text = "Z", Position = new Point3D(0, 0, MaxAxisExtent), Foreground = Brushes.Blue });
         }
         private List<Point3D> GetResampledPoints(List<Point3D> originalPoints, int targetCount)
         {
