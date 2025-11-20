@@ -44,37 +44,76 @@ namespace Geometry3DView
         /// <summary>
         /// Handles the click events for view buttons (Iso, Plan, Profile, Body).
         /// </summary>
+        private void ForcePerspectiveCamera()
+        {
+            // Force camera to Perspective
+            if (viewPort.Camera is not PerspectiveCamera pc)
+            {
+                viewPort.Camera = new PerspectiveCamera
+                {
+                    Position = new Point3D(1000, 1000, 1000),
+                    LookDirection = new Vector3D(-1, -1, -1),
+                    UpDirection = new Vector3D(0, 0, 1),
+                    FieldOfView = 45
+                };
+            }
+
+            // Ensure zooming is enabled
+            if (viewPort.CameraController != null)
+            {
+                viewPort.CameraController.IsZoomEnabled = true;
+                viewPort.CameraController.IsChangeFieldOfViewEnabled = true;
+                viewPort.CameraController.IsRotationEnabled = true;
+                viewPort.CameraController.IsPanEnabled = true;
+            }
+        }
+
         private void SetView_Click(object sender, RoutedEventArgs e)
         {
             string viewType = (sender as Button)?.Tag?.ToString();
 
-            viewPort.ModelUpDirection = new Vector3D(0, 0, 1);
+            ForcePerspectiveCamera();
 
             const double CameraDistance = 1000;
-
             Point3D target = new Point3D(0, 0, 0);
 
             switch (viewType)
             {
                 case "Iso":
-                    Point3D isoPosition = new Point3D(CameraDistance, CameraDistance, CameraDistance);
+                    {
+                        Point3D position = new Point3D(CameraDistance, CameraDistance, CameraDistance);
+                        Vector3D look = target - position;
 
-                    Vector3D isoLookDirection = target - isoPosition;
+                        viewPort.SetView(position, look, new Vector3D(0, 0, 1), 0);
+                        break;
+                    }
 
-                    viewPort.SetView(isoPosition, isoLookDirection, viewPort.ModelUpDirection, 0);
-                    break;
+                case "Plan": // TOP
+                    {
+                        Point3D position = new Point3D(0, 0, CameraDistance);
+                        Vector3D look = target - position;
 
-                case "Plan":
-                    viewPort.SetView(new Point3D(0, 0, CameraDistance), new Vector3D(0, 0, -1), new Vector3D(0, 1, 0), 0);
-                    break;
+                        viewPort.SetView(position, look, new Vector3D(0, 1, 0), 0);
+                        break;
+                    }
 
-                case "Profile":
-                    viewPort.SetView(new Point3D(0, CameraDistance, 0), new Vector3D(0, -1, 0), viewPort.ModelUpDirection, 0);
-                    break;
+                case "Profile": // SIDE
+                    {
+                        Point3D position = new Point3D(0, CameraDistance, 0);
+                        Vector3D look = target - position;
 
-                case "Body":
-                    viewPort.SetView(new Point3D(CameraDistance, 0, 0), new Vector3D(-1, 0, 0), viewPort.ModelUpDirection, 0);
-                    break;
+                        viewPort.SetView(position, look, new Vector3D(0, 0, 1), 0);
+                        break;
+                    }
+
+                case "Body": // FRONT
+                    {
+                        Point3D position = new Point3D(CameraDistance, 0, 0);
+                        Vector3D look = target - position;
+
+                        viewPort.SetView(position, look, new Vector3D(0, 0, 1), 0);
+                        break;
+                    }
             }
         }
         private void OpacitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)

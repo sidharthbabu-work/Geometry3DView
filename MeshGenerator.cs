@@ -135,7 +135,7 @@ namespace Geometry3DView
                     }
                 }
             }
-            AddManualAxes();
+            //AddManualAxes();
         }
         /// <summary>
         /// Adds three LinesVisual3D manually to represent X, Y, and Z axes.
